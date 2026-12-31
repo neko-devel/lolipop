@@ -49,7 +49,8 @@ static const TZ g_tz[] = {
     { "America/New_York", -5 },
 };
 
-int app_main(const exo_abi_t *abi, int argc, char **argv) {
+__attribute__((section(".text.entry"))) EXO_CALL
+int _start(const exo_abi_t *abi, int argc, char **argv) {
     int offset = 0;
     const char *tz_name = "UTC";
 
