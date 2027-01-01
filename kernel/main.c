@@ -327,22 +327,18 @@ static void boot_menu_draw(int countdown, int paused) {
     drv_puts("4. Escape to loader prompt");
     drv_set_cursor(4, 13);
     drv_puts("5. Reboot");
-
-    static const char *logo[] = {
-        "      .-------.      ",
-        "    .'  (@)    '.    ",
-        "   /  /\\   /\\    \\   ",
-        "   |  \\_/ \\_/    |   ",
-        "   \\   lolipop   /   ",
-        "    '.         .'    ",
-        "      '-------'      ",
-        "         | |         ",
-        "         | |         ",
-        "         | |         "
+static const char *logo[] = {
+        "  _       ",
+        " | |      ",
+        "/   \\  _  ",
+        "|###| |~| ",
+        "|XXX| |#| ",
+        "|___| |_| "
     };
-    for (uint32_t i = 0; i < 10U; i++) {
+    uint32_t logo_lines = sizeof(logo) / sizeof(logo[0]);
+    for (uint32_t i = 0; i < logo_lines; i++) {
         drv_set_cursor(loader_logo_x, loader_logo_y + i);
-        drv_set_color((i < 7U) ? COLOR_PINK : COLOR_YELLOW, COLOR_BG);
+        drv_set_color((i < 4U) ? COLOR_PINK : COLOR_YELLOW, COLOR_BG);
         drv_puts(logo[i]);
     }
 
@@ -556,9 +552,7 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
     }
 
     drv_init(SystemTable, gop);
-    static uint8_t g_kernel_stack[16 * 1024] __attribute__((aligned(16)));
     g_mem_kb = detect_mem_kb(SystemTable->BootServices);
-//    gdt_init((uint64_t)(uintptr_t)&g_kernel_stack[sizeof(g_kernel_stack)]);
     exo_cnode_init(&g_cnode);
     exo_cap_t ut_cap = {
         .type = CAP_UNTYPED,
@@ -638,9 +632,8 @@ EFI_STATUS EFIAPI efi_main(EFI_HANDLE ImageHandle, EFI_SYSTEM_TABLE *SystemTable
         .untyped_used = abi_untyped_used,
         .untyped_total = abi_untyped_total
     };
-
-    g_kernel_abi = abi;
     int boot_choice = run_boot_menu();
+    g_kernel_abi = abi;
     drv_clear();
     shell_run(&abi);
     return EFI_SUCCESS;

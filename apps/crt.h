@@ -3,14 +3,14 @@
 
 #include "../kernel/exo_abi.h"
 
-#define C_BG     0x00000000
-#define C_FG     0x00CCCCCC
-#define C_PINK   0x00FFFFFF
-#define C_CYAN   0x00CCCCCC
-#define C_GREEN  0x00CCCCCC
-#define C_YELLOW 0x00FFFFFF
-#define C_RED    0x00FF5555
-#define C_MUTED  0x00666666
+#define C_BG     0x001E1114
+#define C_FG     0x00E8C4CC
+#define C_PINK   0x00F29BB2
+#define C_CYAN   0x00D8A6B4
+#define C_GREEN  0x00C9A090
+#define C_YELLOW 0x00EBD0B0
+#define C_RED    0x00D95B66
+#define C_MUTED  0x008A646D
 
 static inline void app_put_dec(const exo_abi_t *abi, uint64_t v) {
     char buf[24];

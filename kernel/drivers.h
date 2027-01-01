@@ -3,14 +3,14 @@
 
 #include "uefi.h"
 
-#define COLOR_BG       0x00000000
-#define COLOR_FG       0x00CCCCCC
-#define COLOR_PINK     0x00FFFFFF
-#define COLOR_CYAN     0x00CCCCCC
-#define COLOR_GREEN    0x00CCCCCC
-#define COLOR_YELLOW   0x00FFFFFF
-#define COLOR_RED      0x00FF5555
-#define COLOR_MUTED    0x00666666
+#define COLOR_BG       0x001E1114
+#define COLOR_FG       0x00E8C4CC
+#define COLOR_PINK     0x00F29BB2
+#define COLOR_CYAN     0x00D8A6B4
+#define COLOR_GREEN    0x00C9A090
+#define COLOR_YELLOW   0x00EBD0B0
+#define COLOR_RED      0x00D95B66
+#define COLOR_MUTED    0x008A646D
 typedef struct {
     uint32_t *fb;
     uint32_t width;
