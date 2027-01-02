@@ -11,7 +11,7 @@ APP_CFLAGS := -target x86_64-unknown-elf -ffreestanding -fno-stack-protector -fP
 KSRCS := kernel/main.c kernel/exo.c kernel/drivers.c kernel/fat32.c kernel/elf64.c kernel/shell.c
 KOBJS := $(patsubst kernel/%.c,build/kernel/%.o,$(KSRCS))
 
-APPS := dir cd cat clear mkdir pwd whoami echo edit rm fetch fdisk mount stat reboot shutdown help clock
+APPS := dir cd cat clear mkdir pwd whoami echo edit rm fetch fdisk mount stat reboot shutdown help clock snake
 APP_ELFS := $(patsubst %,build/PROGRAMS/%.ELF,$(APPS))
 
 .PHONY: all efi apps iso clean

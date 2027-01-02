@@ -1,6 +1,11 @@
 #include "drivers.h"
 #include "font8x16.h"
+#define MAX_CON_COLS 256U
+#define MAX_CON_ROWS 128U
 
+static char g_shadow_ch[MAX_CON_ROWS][MAX_CON_COLS];
+static uint32_t g_shadow_fg[MAX_CON_ROWS][MAX_CON_COLS];
+static uint32_t g_shadow_bg[MAX_CON_ROWS][MAX_CON_COLS];
 static EFI_SYSTEM_TABLE *g_st = NULL;
 static gop_console_t g_con;
 
@@ -32,23 +37,41 @@ static void con_draw_cell(uint32_t col, uint32_t row, char ch, uint32_t fg, uint
 // void drv_set_tty_redirect(int en) { g_tty_redirect = en; }
 static void con_scroll(void) {
     if (!g_con.active) return;
-    uint32_t row_px = CELL_H;
-    uint32_t copy_rows = (g_con.rows - 1U) * row_px;
-    for (uint32_t y = 0; y < copy_rows; y++) {
-        uint32_t *dst = g_con.fb + y * g_con.ppsl;
-        uint32_t *src = g_con.fb + (y + row_px) * g_con.ppsl;
-        for (uint32_t x = 0; x < g_con.width; x++) {
-            dst[x] = src[x];
+
+    uint32_t rows = g_con.rows;
+    uint32_t cols = g_con.cols;
+    if (rows > MAX_CON_ROWS) rows = MAX_CON_ROWS;
+    if (cols > MAX_CON_COLS) cols = MAX_CON_COLS;
+
+    for (uint32_t y = 0; y < rows - 1U; y++) {
+        for (uint32_t x = 0; x < cols; x++) {
+            char next_ch = g_shadow_ch[y + 1U][x];
+            uint32_t next_fg = g_shadow_fg[y + 1U][x];
+            uint32_t next_bg = g_shadow_bg[y + 1U][x];
+
+            if (g_shadow_ch[y][x] != next_ch ||
+                g_shadow_fg[y][x] != next_fg ||
+                g_shadow_bg[y][x] != next_bg) {
+                g_shadow_ch[y][x] = next_ch;
+                g_shadow_fg[y][x] = next_fg;
+                g_shadow_bg[y][x] = next_bg;
+                con_draw_cell(x, y, next_ch, next_fg, next_bg);
+            }
         }
     }
-    for (uint32_t y = copy_rows; y < g_con.height; y++) {
-        uint32_t *dst = g_con.fb + y * g_con.ppsl;
-        for (uint32_t x = 0; x < g_con.width; x++) {
-            dst[x] = g_con.bg;
+
+    uint32_t last = rows - 1U;
+    for (uint32_t x = 0; x < cols; x++) {
+        if (g_shadow_ch[last][x] != ' ' ||
+            g_shadow_fg[last][x] != g_con.fg ||
+            g_shadow_bg[last][x] != g_con.bg) {
+            g_shadow_ch[last][x] = ' ';
+            g_shadow_fg[last][x] = g_con.fg;
+            g_shadow_bg[last][x] = g_con.bg;
+            con_draw_cell(x, last, ' ', g_con.fg, g_con.bg);
         }
     }
 }
-
 void drv_init(EFI_SYSTEM_TABLE *st, EFI_GRAPHICS_OUTPUT_PROTOCOL *gop) {
     g_st = st;
     g_con.active = 0;
@@ -75,6 +98,13 @@ void drv_clear(void) {
             uint32_t *dst = g_con.fb + y * g_con.ppsl;
             for (uint32_t x = 0; x < g_con.width; x++) {
                 dst[x] = g_con.bg;
+            }
+        }
+        for (uint32_t y = 0; y < MAX_CON_ROWS; y++) {
+            for (uint32_t x = 0; x < MAX_CON_COLS; x++) {
+                g_shadow_ch[y][x] = ' ';
+                g_shadow_fg[y][x] = g_con.fg;
+                g_shadow_bg[y][x] = g_con.bg;
             }
         }
         g_con.cx = 0;
@@ -113,6 +143,11 @@ void drv_putc(char c) {
         }
         con_draw_cell(g_con.cx, g_con.cy, c, g_con.fg, g_con.bg);
         g_con.cx++;
+if (g_con.cy < MAX_CON_ROWS && g_con.cx < MAX_CON_COLS) {
+    g_shadow_ch[g_con.cy][g_con.cx] = c;
+    g_shadow_fg[g_con.cy][g_con.cx] = g_con.fg;
+    g_shadow_bg[g_con.cy][g_con.cx] = g_con.bg;
+}
         if (g_con.cx >= g_con.cols) {
             g_con.cx = 0;
             g_con.cy++;
